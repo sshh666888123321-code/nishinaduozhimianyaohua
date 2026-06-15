@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>测测：你是哪朵致命妖花？</title>
+  <style>
+    :root {
+      --bg: #f7f7f4;
+      --paper: #ffffff;
+      --ink: #0b0b0b;
+      --muted: #777777;
+      --soft: #e8e8e4;
+      --line: #1b1b1b;
+      --blue: #87aeca;
+      --blue-dark: #547b98;
+      --red: #7d0d1a;
+      --red-deep: #16070a;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: min(100vw, 520px);
+      min-height: 100vh;
+      background: var(--paper);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(0,0,0,.04);
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      padding: 34px 28px 42px;
+      animation: fadeUp .42s ease both;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .top-line {
+      margin: 28px 0 50px;
+      height: 2px;
+      background: #777;
+      position: relative;
+    }
+
+    .arrow-btn {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,.25);
+      background: var(--blue);
+      box-shadow: 0 3px 0 rgba(0,0,0,.18);
+      display: grid;
+      place-items: center;
+    }
+
+    .arrow-btn:before {
+      content: "";
+      width: 0;
+      height: 0;
+      border-top: 13px solid transparent;
+      border-bottom: 13px solid transparent;
+      border-left: 22px solid #fff;
+      transform: translateX(3px);
+    }
+
+    .kicker {
+      font-weight: 900;
+      letter-spacing: .04em;
+      font-size: 18px;
+      line-height: 1.4;
+      margin: 0 0 38px;
+    }
+
+    .hero-title {
+      font-size: clamp(54px, 14vw, 78px);
+      line-height: 1.12;
+      letter-spacing: -0.08em;
+      font-weight: 950;
+      margin: 0 0 28px;
+    }
+
+    .hero-title .colon {
+      letter-spacing: 0;
+      margin-right: .06em;
+    }
+
+    .flower {
+      width: calc(100% + 56px);
+      margin-left: -28px;
+      height: 300px;
+      position: relative;
+      background:
+        radial-gradient(circle at 52% 48%, rgba(0,0,0,.95) 0 7%, transparent 8%),
+        radial-gradient(ellipse at 48% 48%, rgba(165, 16, 34, .9) 0 23%, transparent 24%),
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.10), transparent 17%),
+        linear-gradient(135deg, #030406 0%, #151419 50%, #050505 100%);
+      overflow: hidden;
+      box-shadow: inset 0 0 70px rgba(0,0,0,.8);
+    }
+
+    .flower::before,
+    .flower::after {
+      content: "";
+      position: absolute;
+      inset: -80px -40px;
+      background:
+        radial-gradient(ellipse at 45% 45%, rgba(180, 13, 31, .85) 0 9%, transparent 10%),
+        radial-gradient(ellipse at 62% 42%, rgba(136, 8, 22, .75) 0 11%, transparent 12%),
+        radial-gradient(ellipse at 42% 62%, rgba(128, 6, 20, .66) 0 10%, transparent 11%),
+        radial-gradient(ellipse at 66% 64%, rgba(79, 4, 18, .55) 0 12%, transparent 13%);
+      filter: blur(.2px);
+      transform: rotate(-18deg);
+      opacity: .95;
+    }
+
+    .flower::after {
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(230, 224, 210, .35) 0 1%, transparent 2%),
+        radial-gradient(ellipse at 35% 52%, rgba(230, 224, 210, .24) 0 1%, transparent 2%),
+        radial-gradient(ellipse at 70% 58%, rgba(230, 224, 210, .20) 0 1%, transparent 2%),
+        radial-gradient(ellipse at 57% 68%, rgba(230, 224, 210, .25) 0 1%, transparent 2%);
+      transform: none;
+      filter: blur(.4px);
+      opacity: .8;
+    }
+
+    .start-footer {
+      padding: 28px 0 10px;
+    }
+
+    .start-btn,
+    .next-btn,
+    .restart-btn,
+    .copy-btn {
+      width: 100%;
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      min-height: 58px;
+      border-radius: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: .13em;
+      cursor: pointer;
+    }
+
+    .start-btn {
+      margin-top: 26px;
+    }
+
+    .tiny-note {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .quiz-screen {
+      padding: 42px 28px 92px;
+    }
+
+    .quiz-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: -42px -28px 38px;
+      padding: 26px 28px 18px;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(0,0,0,.04);
+    }
+
+    .part-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+
+    .progress {
+      height: 2px;
+      background: var(--soft);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--line);
+      transition: width .3s ease;
+    }
+
+    .quiz-subtitle {
+      text-align: center;
+      margin: 62px 0 56px;
+      font-size: 22px;
+      line-height: 1.6;
+      font-weight: 900;
+      letter-spacing: .03em;
+    }
+
+    .question {
+      margin: 0 0 58px;
+    }
+
+    .q-title {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: clamp(24px, 6.4vw, 34px);
+      line-height: 1.18;
+      font-weight: 950;
+      letter-spacing: -0.05em;
+      margin: 0 0 26px;
+    }
+
+    .q-num {
+      flex: 0 0 auto;
+      display: inline-grid;
+      place-items: center;
+      min-width: 32px;
+      height: 28px;
+      padding: 0 8px;
+      margin-top: 3px;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 18px;
+      line-height: 1;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.16), 0 1px 0 rgba(0,0,0,.2);
+      letter-spacing: 0;
+    }
+
+    .options {
+      display: grid;
+      gap: 14px;
+    }
+
+    .option {
+      border: 1.5px solid transparent;
+      background: #fff;
+      padding: 14px 12px;
+      font-size: clamp(20px, 5.7vw, 28px);
+      line-height: 1.3;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+
+    .option:active {
+      transform: scale(.985);
+    }
+
+    .option.selected {
+      background: #eef5f9;
+      border-color: var(--blue);
+      box-shadow: inset 0 0 0 1px rgba(84,123,152,.25);
+    }
+
+    .option .letter {
+      display: inline-block;
+      min-width: 38px;
+      letter-spacing: 0;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: min(100vw, 520px);
+      padding: 14px 28px 22px;
+      background: linear-gradient(to top, #fff 72%, rgba(255,255,255,0));
+      z-index: 30;
+    }
+
+    .next-btn {
+      background: #f1f1f1;
+      color: #777;
+      border: 1px solid #ededed;
+      min-height: 54px;
+    }
+
+    .next-btn.ready {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .result-screen {
+      background: linear-gradient(#fbfbf9 0%, #f1f1ee 100%);
+      padding: 44px 26px 48px;
+    }
+
+    .report-kicker {
+      text-align: center;
+      letter-spacing: .45em;
+      color: #777;
+      font-size: 13px;
+      margin: 28px 0 18px;
+    }
+
+    .result-code {
+      text-align: center;
+      font-size: 88px;
+      font-weight: 950;
+      line-height: .95;
+      color: var(--red);
+      margin: 0;
+      letter-spacing: -0.08em;
+    }
+
+    .result-name {
+      text-align: center;
+      font-size: 27px;
+      line-height: 1.3;
+      font-weight: 950;
+      margin: 10px 0 14px;
+    }
+
+    .result-line {
+      width: 48px;
+      height: 1.5px;
+      background: var(--line);
+      margin: 0 auto 24px;
+    }
+
+    .result-desc {
+      text-align: center;
+      font-size: 15px;
+      line-height: 1.9;
+      color: #555;
+      font-style: italic;
+      margin: 0 auto 34px;
+      max-width: 330px;
+    }
+
+    .result-card {
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 28px 26px;
+      margin: 0 0 24px;
+      border: 1px solid rgba(0,0,0,.04);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 22px;
+      line-height: 1.3;
+      font-weight: 800;
+      margin: 0 0 24px;
+      font-style: italic;
+    }
+
+    .card-title::before {
+      content: "";
+      width: 2px;
+      height: 30px;
+      background: var(--line);
+      display: inline-block;
+      flex: 0 0 auto;
+    }
+
+    .card-text {
+      margin: 0;
+      color: #555;
+      font-size: 16px;
+      line-height: 2.15;
+      text-align: justify;
+    }
+
+    .actions {
+      display: grid;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .restart-btn {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #d8d8d8;
+    }
+
+    .copy-btn {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%) translateY(12px);
+      width: max-content;
+      max-width: calc(100vw - 56px);
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.86);
+      color: #fff;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 360px) {
+      .screen { padding-left: 22px; padding-right: 22px; }
+      .quiz-header { margin-left: -22px; margin-right: -22px; padding-left: 22px; padding-right: 22px; }
+      .flower { width: calc(100% + 44px); margin-left: -22px; }
+      .bottom-bar { padding-left: 22px; padding-right: 22px; }
+      .option { font-size: 19px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app" id="app">
+    <section class="screen active" id="startScreen">
+      <div class="top-line"><div class="arrow-btn" aria-hidden="true"></div></div>
+      <p class="kicker">｜ 遵从第一直觉，不要犹豫～</p>
+      <h1 class="hero-title">测测<span class="colon">：</span>你是<br>哪朵致命妖花?</h1>
+      <div class="flower" aria-hidden="true"></div>
+      <div class="start-footer">
+        <button class="start-btn" id="startBtn">START TEST</button>
+        <p class="tiny-note">这不是颜值打分，是一次关于气质、边界感和吸引力的风格测试。</p>
+      </div>
+    </section>
+
+    <section class="screen quiz-screen" id="quizScreen">
+      <div class="quiz-header">
+        <div class="part-row">
+          <span id="partText">Part 1 / 4</span>
+          <span id="percentText">25%</span>
+        </div>
+        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      </div>
+      <div class="quiz-subtitle">凭第一直觉去选，不要犹豫～</div>
+      <div id="questionWrap"></div>
+      <div class="bottom-bar">
+        <button class="next-btn" id="nextBtn">NEXT STEP</button>
+      </div>
+    </section>
+
+    <section class="screen result-screen" id="resultScreen">
+      <div class="report-kicker">ANALYSIS REPORT</div>
+      <h2 class="result-code" id="resultCode">A</h2>
+      <div class="result-name" id="resultName">冷月白罂粟</div>
+      <div class="result-line"></div>
+      <p class="result-desc" id="resultDesc"></p>
+      <div id="resultCards"></div>
+      <div class="actions">
+        <button class="copy-btn" id="copyBtn">复制我的妖花报告</button>
+        <button class="restart-btn" id="restartBtn">重新测试</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">先选完这一页哦</div>
+
+  <script>
+    const questions = [
+      {
+        title: "别人第一次见你，最容易被你哪一点吸引？",
+        options: {
+          A: "冷冷的距离感",
+          B: "温柔又危险的气质",
+          C: "明艳、强烈、很有存在感",
+          D: "安静，但越看越上头"
+        }
+      },
+      {
+        title: "你被人靠近时，第一反应是：",
+        options: {
+          A: "先观察，对方值不值得",
+          B: "表面温和，心里设防",
+          C: "直接试探，看谁先乱",
+          D: "不主动，但也不拒绝暧昧"
+        }
+      },
+      {
+        title: "你最像哪种“美到有毒”的状态？",
+        options: {
+          A: "越安静，越让人想靠近",
+          B: "越温柔，越有边界",
+          C: "越漂亮，越不好掌控",
+          D: "越神秘，越让人忘不掉"
+        }
+      },
+      {
+        title: "如果你是一朵妖花，你的毒性来自：",
+        options: {
+          A: "清醒，谁都骗不了你",
+          B: "慢热，爱上就很难抽离",
+          C: "攻击性，没人能定义你",
+          D: "反差感，看不透才危险"
+        }
+      },
+      {
+        title: "你更想让别人记住你的哪种感觉？",
+        options: {
+          A: "高冷、干净、不可碰",
+          B: "甜美、危险、有后劲",
+          C: "明艳、锋利、压迫感",
+          D: "神秘、幽暗、致命吸引"
+        }
+      },
+      {
+        title: "当别人夸你“好看”时，你内心更像：",
+        options: {
+          A: "知道了，但不太想表现出来",
+          B: "开心，但会假装没那么在意",
+          C: "当然，我本来就值得被看见",
+          D: "笑一下，然后让对方继续猜"
+        }
+      },
+      {
+        title: "你最受不了哪种亲密关系？",
+        options: {
+          A: "没有分寸、过度入侵",
+          B: "忽冷忽热、让人不安",
+          C: "试图压制、否定你的光",
+          D: "太平淡，没有灵魂拉扯"
+        }
+      },
+      {
+        title: "你喜欢的美，更接近哪一种？",
+        options: {
+          A: "留白感，越简单越高级",
+          B: "柔软感，看起来很想靠近",
+          C: "冲击感，一眼就忘不掉",
+          D: "故事感，像藏着秘密"
+        }
+      },
+      {
+        title: "你生气时，最像哪种状态？",
+        options: {
+          A: "冷下来，不解释",
+          B: "先忍住，但心里会扣分",
+          C: "直接开火，不让自己委屈",
+          D: "笑着退开，让人后知后觉"
+        }
+      },
+      {
+        title: "你最容易吸引哪类人？",
+        options: {
+          A: "欣赏清醒和距离感的人",
+          B: "喜欢温柔但有边界的人",
+          C: "被强气场征服的人",
+          D: "沉迷暧昧和神秘感的人"
+        }
+      },
+      {
+        title: "如果给你的气质配一种颜色，你会选：",
+        options: {
+          A: "冷白、银灰、雾蓝",
+          B: "奶杏、玫瑰、豆沙",
+          C: "正红、黑金、烈焰橘",
+          D: "墨紫、酒红、夜雾黑"
+        }
+      },
+      {
+        title: "你在人群里的存在感通常是：",
+        options: {
+          A: "不吵，但很难忽略",
+          B: "亲和，让人放松",
+          C: "一出现就压住场",
+          D: "越安静越让人好奇"
+        }
+      },
+      {
+        title: "你最想拥有的“危险感”是：",
+        options: {
+          A: "不好接近，所以更想靠近",
+          B: "很温柔，但绝不廉价",
+          C: "太耀眼，让人不敢小看",
+          D: "像谜一样，越猜越上瘾"
+        }
+      },
+      {
+        title: "面对喜欢的人，你更像：",
+        options: {
+          A: "克制观察，不轻易交出自己",
+          B: "慢慢靠近，但保留底线",
+          C: "喜欢就释放信号，不藏着",
+          D: "若即若离，让气氛自己发酵"
+        }
+      },
+      {
+        title: "你的穿搭关键词更偏向：",
+        options: {
+          A: "极简、干净、冷感",
+          B: "柔软、轻熟、甜而不腻",
+          C: "明艳、修身、有攻击性",
+          D: "复古、暗色、氛围感"
+        }
+      },
+      {
+        title: "你最不想被别人评价为：",
+        options: {
+          A: "没主见",
+          B: "太好拿捏",
+          C: "普通、没记忆点",
+          D: "浅、没有故事"
+        }
+      },
+      {
+        title: "别人误会你时，你通常会：",
+        options: {
+          A: "懒得解释，懂的人自然懂",
+          B: "解释一次，不懂就算了",
+          C: "直接反问，把局面拿回来",
+          D: "不急，让时间替你打脸"
+        }
+      },
+      {
+        title: "你的眼神更接近：",
+        options: {
+          A: "冷静、有距离",
+          B: "温柔、会安抚人",
+          C: "明亮、带压迫感",
+          D: "深、像藏着情绪"
+        }
+      },
+      {
+        title: "你最适合哪种妆容氛围？",
+        options: {
+          A: "清冷裸妆，干净到发光",
+          B: "温柔粉棕，越看越甜",
+          C: "红唇浓颜，气场全开",
+          D: "烟熏暗调，神秘蛊人"
+        }
+      },
+      {
+        title: "你更像哪种女主？",
+        options: {
+          A: "清醒克制的冷感女主",
+          B: "温柔但有刺的反差女主",
+          C: "明艳强势的大女主",
+          D: "危险迷人的暗黑女主"
+        }
+      },
+      {
+        title: "你最强的吸引力，来自：",
+        options: {
+          A: "分寸感",
+          B: "后劲感",
+          C: "存在感",
+          D: "宿命感"
+        }
+      },
+      {
+        title: "感情里你真正的底线是：",
+        options: {
+          A: "不能失去自我",
+          B: "不能被消耗真心",
+          C: "不能被轻视",
+          D: "不能失去感觉"
+        }
+      },
+      {
+        title: "你希望别人靠近你时，先学会：",
+        options: {
+          A: "尊重你的边界",
+          B: "珍惜你的柔软",
+          C: "承受你的锋芒",
+          D: "读懂你的沉默"
+        }
+      },
+      {
+        title: "最后，选一个最像你的词：",
+        options: {
+          A: "清醒",
+          B: "温柔",
+          C: "盛放",
+          D: "蛊惑"
+        }
+      }
+    ];
+
+    const results = {
+      A: {
+        code: "A",
+        name: "冷月白罂粟",
+        desc: "你不是没有攻击性，你只是把锋芒藏进了清醒里。",
+        cards: [
+          ["你的妖花身份", "你像冷月下的白罂粟，干净、克制、带着一点不可接近的危险感。你不会急着证明自己，也不需要用热闹换存在感。真正看懂你的人，会被你的冷静、分寸和高级感慢慢吸住。"],
+          ["你的致命吸引", "你的吸引力来自“距离”。你越不主动讨好，越容易让人想多看一眼。你身上有一种不被情绪牵着走的稳定感，像一句没说完的话，越安静越有重量。"],
+          ["你的感情风格", "你不轻易动心，更不会轻易交出自己。你需要的是尊重边界、懂得分寸的人。对你来说，喜欢不是失控，而是在清醒里仍然愿意靠近。"],
+          ["你容易被误解的点", "别人可能会觉得你冷、难接近、不好相处。但其实你只是筛选很严格，不愿把真心浪费在不值得的人身上。你的冷不是傲慢，是保护。"],
+          ["给你的唤醒语", "别急着让所有人喜欢你。你真正的魅力，本来就不属于所有人。保持清醒，保持干净，你越做自己，越有不可替代的风格。"]
+        ]
+      },
+      B: {
+        code: "B",
+        name: "甜毒夹竹桃",
+        desc: "你看起来温柔无害，其实心里有自己的秩序和边界。",
+        cards: [
+          ["你的妖花身份", "你像一枝甜毒夹竹桃，第一眼是柔软、亲和、好靠近，靠近之后才发现你并不是没有锋芒。你的美不靠压迫感取胜，而是靠后劲。"],
+          ["你的致命吸引", "你的吸引力来自“反差”。你可以温柔，也可以清醒；可以给人安全感，也能在被越界时立刻收回热度。你越温柔，边界越显得迷人。"],
+          ["你的感情风格", "你慢热，但一旦认真就很深。你不喜欢廉价的暧昧，也不喜欢被忽冷忽热消耗。你想要的是被珍惜，而不是被试探。"],
+          ["你容易被误解的点", "别人可能以为你好说话、容易拿捏，甚至把你的体贴当成理所当然。但你不是没有脾气，你只是先给机会。失望攒够了，你会安静离开。"],
+          ["给你的唤醒语", "温柔不是你的弱点，是你的高级武器。别为了让别人舒服而委屈自己，真正适合你的人，会同时珍惜你的甜和你的刺。"]
+        ]
+      },
+      C: {
+        code: "C",
+        name: "赤焰曼陀罗",
+        desc: "你天生适合被看见，越盛放，越有压迫性的美。",
+        cards: [
+          ["你的妖花身份", "你像赤焰曼陀罗，明艳、强烈、带着不容忽视的生命力。你不是背景板，也不适合被谁定义。你一旦开始发光，就很难再退回人群里。"],
+          ["你的致命吸引", "你的吸引力来自“存在感”。你身上有一种直接、锋利、很有能量的美。别人可能会被你的气场震住，但也正是这种压迫感，让你非常有记忆点。"],
+          ["你的感情风格", "你喜欢真诚、明确、有行动力的人。你不适合被冷处理，也不适合猜来猜去。你要的是强强对话，是互相欣赏，而不是谁压过谁。"],
+          ["你容易被误解的点", "别人可能觉得你强势、不好惹、攻击性太强。但你的锋芒不是为了伤人，而是为了保护自己的生命力。你只是讨厌被轻视。"],
+          ["给你的唤醒语", "不要把自己调暗去适应别人。你本来就是强光型的人，适合站在更大的舞台上。越敢盛放，越会吸引真正配得上你的人。"]
+        ]
+      },
+      D: {
+        code: "D",
+        name: "夜色黑百合",
+        desc: "你不是一眼看透的美，你是越靠近越上瘾的谜。",
+        cards: [
+          ["你的妖花身份", "你像夜色里的黑百合，神秘、幽暗、带着一点危险的吸引力。你不需要大声表达自己，光是沉默和反差，就足够让人产生想象。"],
+          ["你的致命吸引", "你的吸引力来自“宿命感”。你身上有故事、有情绪、有没说出口的东西。你不是甜，也不是冷，你是让人分不清靠近是心动还是冒险。"],
+          ["你的感情风格", "你容易被灵魂感和氛围感打动。比起直白的热烈，你更在意对方能不能读懂你的沉默、接住你的情绪、陪你进入更深的精神世界。"],
+          ["你容易被误解的点", "别人可能觉得你难懂、敏感、若即若离。但其实你不是故意神秘，你只是需要时间确认安全感。真正靠近你的人，会发现你很深，也很真。"],
+          ["给你的唤醒语", "不要害怕自己的复杂。你的魅力不在于好懂，而在于有层次。你不用变成明亮的小太阳，夜色本身也有让人沉迷的光。"]
+        ]
+      }
+    };
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const questionWrap = document.getElementById("questionWrap");
+    const nextBtn = document.getElementById("nextBtn");
+    const partText = document.getElementById("partText");
+    const percentText = document.getElementById("percentText");
+    const progressBar = document.getElementById("progressBar");
+    const toast = document.getElementById("toast");
+
+    const perPage = 6;
+    const totalParts = Math.ceil(questions.length / perPage);
+    let currentPart = 0;
+    let answers = Array(questions.length).fill(null);
+    let lastChoice = null;
+
+    function showScreen(screen) {
+      [startScreen, quizScreen, resultScreen].forEach(s => s.classList.remove("active"));
+      screen.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function renderPart() {
+      const start = currentPart * perPage;
+      const end = Math.min(start + perPage, questions.length);
+      const items = questions.slice(start, end);
+
+      partText.textContent = `Part ${currentPart + 1} / ${totalParts}`;
+      const percent = Math.round(((currentPart + 1) / totalParts) * 100);
+      percentText.textContent = `${percent}%`;
+      progressBar.style.width = `${percent}%`;
+
+      questionWrap.innerHTML = items.map((q, idx) => {
+        const realIndex = start + idx;
+        return `
+          <article class="question">
+            <h2 class="q-title"><span class="q-num">${String(realIndex + 1)}</span><span>${q.title}</span></h2>
+            <div class="options">
+              ${["A","B","C","D"].map(letter => `
+                <div class="option ${answers[realIndex] === letter ? "selected" : ""}" data-index="${realIndex}" data-letter="${letter}">
+                  <span class="letter">${letter}.</span>${q.options[letter]}
+                </div>
+              `).join("")}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      nextBtn.textContent = currentPart === totalParts - 1 ? "ANALYZE RESULT" : "NEXT STEP";
+      updateNextReady();
+    }
+
+    function updateNextReady() {
+      const start = currentPart * perPage;
+      const end = Math.min(start + perPage, questions.length);
+      const complete = answers.slice(start, end).every(Boolean);
+      nextBtn.classList.toggle("ready", complete);
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+
+    questionWrap.addEventListener("click", (e) => {
+      const option = e.target.closest(".option");
+      if (!option) return;
+
+      const index = Number(option.dataset.index);
+      const letter = option.dataset.letter;
+      answers[index] = letter;
+      lastChoice = letter;
+
+      const siblings = option.parentElement.querySelectorAll(".option");
+      siblings.forEach(el => el.classList.remove("selected"));
+      option.classList.add("selected");
+      updateNextReady();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      const start = currentPart * perPage;
+      const end = Math.min(start + perPage, questions.length);
+      const complete = answers.slice(start, end).every(Boolean);
+
+      if (!complete) {
+        showToast("先选完这一页哦");
+        return;
+      }
+
+      if (currentPart < totalParts - 1) {
+        currentPart += 1;
+        renderPart();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        renderResult();
+      }
+    });
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      showScreen(quizScreen);
+      renderPart();
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      answers = Array(questions.length).fill(null);
+      lastChoice = null;
+      currentPart = 0;
+      showScreen(startScreen);
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const code = document.getElementById("resultCode").textContent;
+      const result = results[code];
+      const text = `我的致命妖花测试结果：${result.code}｜${result.name}\n${result.desc}\n\n${result.cards.map(card => `【${card[0]}】\n${card[1]}`).join("\n\n")}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("已复制报告文案");
+      } catch (err) {
+        showToast("复制失败，可长按页面手动复制");
+      }
+    });
+
+    function getResultCode() {
+      const score = { A: 0, B: 0, C: 0, D: 0 };
+      answers.forEach(a => score[a]++);
+      const max = Math.max(score.A, score.B, score.C, score.D);
+      const candidates = Object.keys(score).filter(k => score[k] === max);
+      if (candidates.length === 1) return candidates[0];
+      if (lastChoice && candidates.includes(lastChoice)) return lastChoice;
+      return candidates[0];
+    }
+
+    function renderResult() {
+      const code = getResultCode();
+      const result = results[code];
+
+      document.getElementById("resultCode").textContent = result.code;
+      document.getElementById("resultName").textContent = result.name;
+      document.getElementById("resultDesc").textContent = result.desc;
+
+      document.getElementById("resultCards").innerHTML = result.cards.map(card => `
+        <section class="result-card">
+          <h3 class="card-title">${card[0]}</h3>
+          <p class="card-text">${card[1]}</p>
+        </section>
+      `).join("");
+
+      showScreen(resultScreen);
+    }
+  </script>
+</body>
+</html>
